@@ -1,0 +1,38 @@
+groups:
+  - name: docker-container-state
+    rules:
+      - alert: DockerContainerNotRunning
+        expr: docker_container_running{job="docker-container-state-exporter"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Docker container is not running"
+          description: "Container {{ $labels.name }} on {{ $labels.instance }} is not running. image={{ $labels.image }}"
+
+      - alert: DockerContainerUnhealthy
+        expr: docker_container_health_status{job="docker-container-state-exporter",health="unhealthy"} == 1
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Docker container is unhealthy"
+          description: "Container {{ $labels.name }} on {{ $labels.instance }} is unhealthy. image={{ $labels.image }}"
+
+      - alert: DockerContainerStateExporterScrapeFailed
+        expr: docker_container_scrape_success{job="docker-container-state-exporter"} == 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Docker state scrape failed"
+          description: "Exporter on {{ $labels.instance }} cannot collect Docker container states."
+
+      - alert: DockerContainerStateExporterDown
+        expr: up{job="docker-container-state-exporter"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Docker container state exporter is down"
+          description: "Prometheus cannot scrape docker-container-state-exporter on {{ $labels.instance }}."
